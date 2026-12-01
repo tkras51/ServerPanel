@@ -1,0 +1,16 @@
+# Normalise line endings so a clone works on Windows and Linux alike.
+* text=auto eol=lf
+
+# The Maven wrapper is a POSIX shell script: CRLF makes it unrunnable on Linux/macOS.
+mvnw text eol=lf
+*.sh text eol=lf
+
+# Batch files must keep CRLF on every platform.
+*.cmd text eol=crlf
+*.bat text eol=crlf
+*.ps1 text eol=crlf
+
+# Archives and jars are binary.
+*.jar binary
+*.zip binary
+*.gz binary

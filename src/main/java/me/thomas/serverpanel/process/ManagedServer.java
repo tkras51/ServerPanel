@@ -2,8 +2,6 @@ package me.thomas.serverpanel.process;
 
 import java.io.IOException;
 import java.io.Writer;
-import java.nio.file.Files;
-import java.nio.file.Path;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayDeque;
@@ -185,24 +183,6 @@ final class ManagedServer {
         }
         lastCpuNanos = cpuNanos;
         lastCpuSampleNanos = now;
-        memoryBytes = readResidentBytes(process.pid());
-    }
-
-    private long readResidentBytes(long pid) {
-        Path status = Path.of("/proc", Long.toString(pid), "status");
-        if (!Files.isReadable(status)) {
-            return 0;
-        }
-        try {
-            for (String line : Files.readAllLines(status)) {
-                if (line.startsWith("VmRSS:")) {
-                    String digits = line.replaceAll("[^0-9]", "");
-                    return digits.isEmpty() ? 0 : Long.parseLong(digits) * 1024L;
-                }
-            }
-        } catch (IOException | RuntimeException ignored) {
-            // Process exited between the check and the read.
-        }
-        return 0;
+        memoryBytes = ProcessMetrics.residentBytes(process.pid());
     }
 }

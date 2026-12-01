@@ -11,6 +11,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 
 import javax.sql.DataSource;
+import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.attribute.PosixFilePermissions;
@@ -82,8 +83,9 @@ public class Bootstrap implements ApplicationRunner {
             Files.writeString(file, password + System.lineSeparator());
             try {
                 Files.setPosixFilePermissions(file, PosixFilePermissions.fromString("rw-------"));
-            } catch (UnsupportedOperationException ignored) {
-                // Non-POSIX file system; the file still lives inside the data directory.
+            } catch (UnsupportedOperationException | IOException ignored) {
+                // Windows and other non-POSIX file systems have no Unix mode bits; the file
+                // inherits the ACL of the data directory instead.
             }
             LOG.warning(String.format(Locale.ROOT,
                     "Created the initial admin account. Password written to %s and must be changed after login.",
