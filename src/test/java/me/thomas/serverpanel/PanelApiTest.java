@@ -3,7 +3,6 @@ package me.thomas.serverpanel;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.servlet.http.Cookie;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.io.TempDir;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -27,15 +26,19 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @AutoConfigureMockMvc
 class PanelApiTest {
 
-    @TempDir
-    static Path temp;
+    /**
+     * Scratch state lives under {@code target/} rather than a JUnit temp directory: SQLite keeps
+     * {@code panel.db} mapped for the life of the context, and Windows refuses to delete a file
+     * that is still open, which made the temp-directory cleanup fail the build.
+     */
+    private static final Path WORK = Path.of("target", "test-state", Long.toString(System.nanoTime()));
 
     @DynamicPropertySource
     static void configure(DynamicPropertyRegistry registry) {
-        registry.add("serverpanel.data-dir", () -> temp.resolve("data").toString());
-        registry.add("serverpanel.servers-dir", () -> temp.resolve("servers").toString());
-        registry.add("spring.datasource.url", () -> "jdbc:sqlite:" + temp.resolve("data/panel.db"));
-        registry.add("logging.file.name", () -> temp.resolve("data/logs/test.log").toString());
+        registry.add("serverpanel.data-dir", () -> WORK.resolve("data").toString());
+        registry.add("serverpanel.servers-dir", () -> WORK.resolve("servers").toString());
+        registry.add("spring.datasource.url", () -> "jdbc:sqlite:" + WORK.resolve("data/panel.db"));
+        registry.add("logging.file.name", () -> WORK.resolve("data/logs/test.log").toString());
         registry.add("serverpanel.admin-password", () -> "test-password-123");
         registry.add("serverpanel.backup.enabled", () -> "false");
     }

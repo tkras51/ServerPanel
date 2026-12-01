@@ -47,8 +47,11 @@ class PathGuardTest {
     }
 
     @Test
-    void treatsTheRootAsAnEmptyRelativePath(@TempDir Path root) {
-        assertEquals(root.toAbsolutePath().normalize(), PathGuard.resolve(root, ""));
-        assertEquals(root.toAbsolutePath().normalize(), PathGuard.resolve(root, null));
+    void treatsTheRootAsAnEmptyRelativePath(@TempDir Path root) throws IOException {
+        // Compare against the real path: on Windows the temp directory is handed out in 8.3
+        // short form (RUNNER~1) while PathGuard resolves the long name.
+        Path realRoot = root.toRealPath();
+        assertEquals(realRoot, PathGuard.resolve(root, ""));
+        assertEquals(realRoot, PathGuard.resolve(root, null));
     }
 }
