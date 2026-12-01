@@ -1,0 +1,54 @@
+spring:
+  application:
+    name: serverpanel
+  threads:
+    virtual:
+      enabled: true
+  datasource:
+    # Defaults inside the data directory so SERVERPANEL_DATA_DIR moves all panel state together.
+    url: jdbc:sqlite:${SERVERPANEL_DB_FILE:${serverpanel.data-dir}/panel.db}?busy_timeout=5000&journal_mode=WAL&foreign_keys=on
+    driver-class-name: org.sqlite.JDBC
+    hikari:
+      maximum-pool-size: 4
+      pool-name: serverpanel-db
+  servlet:
+    multipart:
+      max-file-size: 256MB
+      max-request-size: 260MB
+  web:
+    resources:
+      cache:
+        cachecontrol:
+          max-age: 0
+
+server:
+  port: ${SERVERPANEL_PORT:8080}
+  shutdown: graceful
+  error:
+    include-message: never
+  compression:
+    enabled: true
+    mime-types: application/json,text/css,text/javascript,application/javascript,text/html
+
+serverpanel:
+  data-dir: ${SERVERPANEL_DATA_DIR:data}
+  servers-dir: ${SERVERPANEL_SERVERS_DIR:servers}
+  java-command: ${SERVERPANEL_JAVA:java}
+  # Empty means "generate a random password on first start and log it once".
+  admin-password: ${SERVERPANEL_ADMIN_PASSWORD:}
+  session-ttl: 7d
+  stop-timeout: 30s
+  startup-timeout: 3m
+  console-history: 500
+  secure-cookies: false
+  backup:
+    enabled: false
+    interval: 24h
+    # Number of automatic backups kept per server.
+    retain: 7
+
+logging:
+  level:
+    me.thomas.serverpanel: INFO
+  file:
+    name: ${SERVERPANEL_DATA_DIR:data}/logs/serverpanel.log

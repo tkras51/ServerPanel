@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ServerPanel</title>
+  <link rel="stylesheet" href="/css/app.css">
+</head>
+<body>
+
+<div id="login-view" class="login hidden">
+  <form id="login-form" class="login-card">
+    <div class="logo">SP</div>
+    <h1>ServerPanel</h1>
+    <p class="muted">Sign in to manage your Minecraft servers.</p>
+    <label>Username
+      <input name="username" autocomplete="username" required autofocus>
+    </label>
+    <label>Password
+      <input name="password" type="password" autocomplete="current-password" required>
+    </label>
+    <p id="login-error" class="error hidden"></p>
+    <button class="btn primary block" type="submit">Sign in</button>
+  </form>
+</div>
+
+<div id="app-view" class="app hidden">
+  <aside class="sidebar">
+    <div class="brand">
+      <span class="logo small">SP</span>
+      <span class="brand-name">ServerPanel</span>
+    </div>
+
+    <button id="new-server" class="btn ghost block">+ New server</button>
+    <nav id="server-list" class="server-list" aria-label="Servers"></nav>
+
+    <div class="sidebar-footer">
+      <div id="system-summary" class="system-summary"></div>
+      <div class="user-row">
+        <div>
+          <div id="current-user" class="user-name"></div>
+          <div id="current-role" class="user-role"></div>
+        </div>
+        <div class="user-actions">
+          <button id="manage-users" class="link hidden">Users</button>
+          <button id="logout" class="link">Sign out</button>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div class="titles">
+        <h2 id="server-title">No server selected</h2>
+        <p id="server-subtitle" class="muted"></p>
+      </div>
+      <div id="server-actions" class="actions"></div>
+    </header>
+
+    <section id="empty-state" class="empty">
+      <h3>Nothing selected</h3>
+      <p>Pick a server on the left, or create your first one.</p>
+    </section>
+
+    <section id="server-panel" class="hidden">
+      <nav class="tabs" id="tabs">
+        <button class="tab-button active" data-tab="overview">Overview</button>
+        <button class="tab-button" data-tab="console">Console</button>
+        <button class="tab-button" data-tab="files">Files</button>
+        <button class="tab-button" data-tab="backups">Backups</button>
+        <button class="tab-button" data-tab="settings">Settings</button>
+      </nav>
+
+      <div id="tab-overview" class="tab">
+        <div class="stat-grid" id="stat-grid"></div>
+        <div class="card">
+          <h3>Instance</h3>
+          <dl class="detail-list" id="instance-details"></dl>
+        </div>
+      </div>
+
+      <div id="tab-console" class="tab hidden">
+        <div class="card console-card">
+          <div class="card-head">
+            <h3>Live console</h3>
+            <span id="console-connection" class="pill stopped">disconnected</span>
+          </div>
+          <pre id="console-output" class="console" aria-live="polite"></pre>
+          <form id="console-form" class="console-input">
+            <span class="prompt">&gt;</span>
+            <input id="console-command" autocomplete="off" placeholder="Type a command, e.g. say hello">
+            <button class="btn primary" type="submit">Send</button>
+          </form>
+        </div>
+      </div>
+
+      <div id="tab-files" class="tab hidden">
+        <div class="card">
+          <div class="card-head">
+            <h3>Files</h3>
+            <div class="toolbar">
+              <input id="upload-input" type="file" hidden>
+              <button id="upload-button" class="btn ghost">Upload</button>
+              <button id="mkdir-button" class="btn ghost">New folder</button>
+            </div>
+          </div>
+          <div id="breadcrumb" class="breadcrumb"></div>
+          <table class="table">
+            <thead>
+            <tr><th>Name</th><th>Size</th><th>Modified</th><th></th></tr>
+            </thead>
+            <tbody id="file-rows"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div id="tab-backups" class="tab hidden">
+        <div class="card">
+          <div class="card-head">
+            <h3>Backups</h3>
+            <div class="toolbar">
+              <button id="create-backup" class="btn primary">Create backup</button>
+            </div>
+          </div>
+          <p class="muted">Archives are stored in <code>data/backups/&lt;server&gt;</code> and can be downloaded or deleted.</p>
+          <table class="table">
+            <thead>
+            <tr><th>Archive</th><th>Size</th><th>Created</th><th></th></tr>
+            </thead>
+            <tbody id="backup-rows"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div id="tab-settings" class="tab hidden">
+        <form id="settings-form" class="card">
+          <h3>Server settings</h3>
+          <div class="form-grid">
+            <label>Memory limit (MB)
+              <input name="memoryMb" type="number" min="512" max="65536" required>
+            </label>
+            <label>Server port
+              <input name="port" type="number" min="1024" max="65535" required>
+            </label>
+            <label>Jar file
+              <input name="jarFile" required>
+            </label>
+            <label>Extra Java flags
+              <input name="javaArgs" placeholder="-XX:+UseG1GC">
+            </label>
+          </div>
+          <label class="checkbox">
+            <input name="autoStart" type="checkbox"> Start this server when the panel boots
+          </label>
+          <div class="form-actions">
+            <button class="btn primary" type="submit">Save changes</button>
+            <span id="settings-status" class="muted"></span>
+          </div>
+        </form>
+
+        <div class="card danger-card" id="danger-zone">
+          <h3>Delete server</h3>
+          <p class="muted">Removing the instance stops it first. Files are kept unless you ask for them to be deleted.</p>
+          <label class="checkbox">
+            <input id="delete-files" type="checkbox"> Also delete the server directory
+          </label>
+          <button id="delete-server" class="btn danger">Delete server</button>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div id="modal-root"></div>
+
+<script src="/js/app.js"></script>
+</body>
+</html>
